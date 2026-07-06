@@ -3,8 +3,8 @@ import axios from 'axios';
 import io from 'socket.io-client';
 import toast from 'react-hot-toast';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
-const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000';
+const API_URL = import.meta.env.VITE_API_URL;
+const SOCKET_URL = import.meta.env.VITE_SOCKET_URL;
 
 // Create Axios Instance with Credentials
 export const api = axios.create({
@@ -37,7 +37,7 @@ export const useStore = create((set, get) => ({
 
     socket.on('newMessage', (message) => {
       const { activeFriend, friends, loadMessages } = get();
-      
+
       // If the message is from our active chat, append it
       if (activeFriend && (message.sender._id === activeFriend._id || message.receiver._id === activeFriend._id)) {
         set((state) => ({
@@ -80,7 +80,7 @@ export const useStore = create((set, get) => ({
 
   // Auth actions
   setUser: (user) => set({ user }),
-  
+
   fetchProfile: async () => {
     try {
       set({ isLoadingUser: true });
@@ -249,7 +249,7 @@ export const useStore = create((set, get) => ({
     try {
       await api.post('/friends/request', { receiverId: userId });
       toast.success('Friend request sent');
-      
+
       // Update state local list status
       set((state) => ({
         searchResults: state.searchResults.map((user) =>
