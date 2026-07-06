@@ -12,6 +12,15 @@ export const api = axios.create({
   withCredentials: true,
 });
 
+// Attach Bearer token from localStorage to every request
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem('token');
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
 export const useStore = create((set, get) => ({
   user: null,
   friends: [],
@@ -97,6 +106,7 @@ export const useStore = create((set, get) => ({
   register: async (username, email, password) => {
     try {
       const res = await api.post('/auth/register', { username, email, password });
+      if (res.data.token) localStorage.setItem('token', res.data.token);
       set({ user: res.data });
       get().initSocket(res.data._id);
       toast.success('Account created successfully');
@@ -111,6 +121,7 @@ export const useStore = create((set, get) => ({
   login: async (email, password) => {
     try {
       const res = await api.post('/auth/login', { email, password });
+      if (res.data.token) localStorage.setItem('token', res.data.token);
       set({ user: res.data });
       get().initSocket(res.data._id);
       get().fetchFriends();
@@ -127,6 +138,7 @@ export const useStore = create((set, get) => ({
   logout: async () => {
     try {
       await api.post('/auth/logout');
+      localStorage.removeItem('token');
       get().disconnectSocket();
       set({
         user: null,
@@ -139,6 +151,7 @@ export const useStore = create((set, get) => ({
       });
       toast.success('Signed out successfully');
     } catch (error) {
+      localStorage.removeItem('token');
       toast.error('Logout failed');
     }
   },
